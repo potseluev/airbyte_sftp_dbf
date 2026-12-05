@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import codecs
 import io
 import json
 import logging
@@ -27,6 +28,8 @@ class ArchiveDBFStream(Stream):
         self.rule = rule
         self._name = str(rule["stream_name"])
         self.zip_archive = bool(config.get("zip_archive", True))
+        self.encoding = str(config.get("encoding", "cp866"))
+        codecs.lookup(self.encoding)
         self.dbf_pattern = re.compile(str(rule["dbf_pattern"]))
         filename_regex = rule.get("filename_regex")
         self.filename_regex = re.compile(str(filename_regex)) if filename_regex else None
@@ -178,12 +181,11 @@ class ArchiveDBFStream(Stream):
                 result[field] = str(value)
         return result
 
-    @staticmethod
-    def _add_dbf_fields(properties: dict[str, Any], payload: bytes) -> None:
+    def _add_dbf_fields(self, properties: dict[str, Any], payload: bytes) -> None:
         with tempfile.NamedTemporaryFile(suffix=".dbf") as dbf_file:
             dbf_file.write(payload)
             dbf_file.flush()
-            table = DBF(dbf_file.name, encoding="cp866", char_decode_errors="replace",
+            table = DBF(dbf_file.name, encoding=self.encoding, char_decode_errors="replace",
                         ignore_missing_memofile=True)
             for field in table.fields:
                 properties.setdefault(field.name, {"type": ArchiveDBFStream._json_type(field)})
@@ -346,7 +348,7 @@ class ArchiveDBFStream(Stream):
         with tempfile.NamedTemporaryFile(suffix=".dbf") as dbf_file:
             dbf_file.write(payload)
             dbf_file.flush()
-            table = DBF(dbf_file.name, encoding="cp866", char_decode_errors="replace",
+            table = DBF(dbf_file.name, encoding=self.encoding, char_decode_errors="replace",
                         ignore_missing_memofile=True)
             diagnostic_fields = [str(name) for name in self.config.get("diagnostic_fields", [])]
             diagnostics = {name: {"missing": 0, "null_or_blank": 0, "first_rows": []}
@@ -389,6 +391,7 @@ class SourceSftpDbf(AbstractSource):
         client = None
         sftp = None
         try:
+            codecs.lookup(str(config.get("encoding", "cp866")))
             client = paramiko.SSHClient()
             client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
             opts: dict[str, Any] = {"hostname": config["host"], "port": int(config.get("port", 22)),

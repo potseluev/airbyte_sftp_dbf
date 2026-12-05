@@ -4,6 +4,7 @@
   "username": "airbyte",
   "password": "replace-me",
   "remote_directory": "/exports",
+  "encoding": "cp866",
   "zip_archive": true,
   "include_archive_mtime": true,
   "rules": [

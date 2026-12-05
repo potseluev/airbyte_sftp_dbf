@@ -1,10 +1,10 @@
 # Airbyte SFTP DBF source
 
-Python Airbyte source that scans a configured SFTP directory for matching DBF files, either directly or inside ZIP archives. DBF character data is decoded as CP866.
+Python Airbyte source that scans a configured SFTP directory for matching DBF files, either directly or inside ZIP archives. The `encoding` connection setting selects the character encoding used to read DBF field names and text values. It defaults to `cp866` for Russian DOS data.
 
 ## Configuration
 
-See [`example-config.json`](example-config.json). Set `zip_archive` to `true` (default) to scan ZIP contents, or `false` to scan DBF files directly in `remote_directory`. Each `rules` entry creates an Airbyte stream named by `stream_name`. `dbf_pattern` is a Python regular expression applied to the DBF basename, including nonstandard extensions such as `.016`. `filename_regex` applies to ZIP basenames and is ignored in direct-file mode.
+See [`example-config.json`](example-config.json). Choose `encoding` from the connection form: `cp437`, `cp850`, `cp852`, `cp866`, `cp874`, or Windows code pages `cp1250`–`cp1257`. The selected encoding is used both when discovering DBF columns and when reading records. Set `zip_archive` to `true` (default) to scan ZIP contents, or `false` to scan DBF files directly in `remote_directory`. Each `rules` entry creates an Airbyte stream named by `stream_name`. `dbf_pattern` is a Python regular expression applied to the DBF basename, including nonstandard extensions such as `.016`. `filename_regex` applies to ZIP basenames and is ignored in direct-file mode.
 
 `dbf_filename_regex` accepts a JSON object mapping output field names to regexes. A regex with one capture group returns that group; with no capture groups it returns the full match. For example, `"ORG_CODE": "^S(\\w{2})2290\\.\\d{3}$"` extracts `R4` from `SR42290.016`. To combine parts of a filename, use a `pattern` and a `format`, such as `"FILE": {"pattern": "^(?P<prefix>.{3}).*\\.(?P<extension>\\d{3})$", "format": "\\g<prefix>.\\g<extension>"}` to produce `SR4.016`. Legacy regexes with named groups are still accepted.
 
@@ -22,7 +22,7 @@ During source discovery the connector reads DBF headers from matching archives o
 
 ## Build and run
 
-From the workspace root (`D:\CONNECOR`):
+From the workspace root:
 
 ```sh
 docker build -f source_sftp_dbf/Dockerfile -t source-sftp-dbf .

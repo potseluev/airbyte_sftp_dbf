@@ -15,6 +15,13 @@
       "private_key_passphrase": {"type": "string", "airbyte_secret": true},
       "timeout_seconds": {"type": "integer", "default": 30},
       "remote_directory": {"type": "string", "description": "SFTP directory containing ZIP archives or DBF files."},
+      "encoding": {
+        "type": "string",
+        "title": "DBF encoding",
+        "enum": ["cp437", "cp850", "cp852", "cp866", "cp874", "cp1250", "cp1251", "cp1252", "cp1253", "cp1254", "cp1255", "cp1256", "cp1257"],
+        "default": "cp866",
+        "description": "Character encoding used to read DBF field names and text values. The default cp866 supports Russian DOS data."
+      },
       "zip_archive": {"type": "boolean", "title": "ZIP archive", "default": true, "description": "When enabled, search matching DBF files inside ZIP archives. When disabled, search for matching DBF files directly in the SFTP directory."},
       "include_archive_mtime": {"type": "boolean", "title": "Include archive modification time (legacy setting)", "default": true, "description": "Kept for compatibility. archive_modified_at is now always emitted because it is the source-defined incremental cursor."},
       "diagnostic_fields": {"type": "array", "title": "Diagnostic fields", "default": [], "description": "Optional field names to count when missing, null, or blank. Only counts and row numbers are logged; values are never logged.", "items": {"type": "string"}},
