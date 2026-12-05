@@ -1,0 +1,3 @@
+airbyte-cdk>=0.80,<7.0
+dbfread>=2.0.7,<3.0
+paramiko>=3.4,<5.0

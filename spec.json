@@ -1,0 +1,39 @@
+{
+  "documentationUrl": "https://github.com/example/source-sftp-dbf",
+  "connectionSpecification": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "SFTP DBF source",
+    "type": "object",
+    "required": ["host", "username", "remote_directory", "rules"],
+    "additionalProperties": false,
+    "properties": {
+      "host": {"type": "string", "title": "SFTP host"},
+      "port": {"type": "integer", "default": 22},
+      "username": {"type": "string"},
+      "password": {"type": "string", "airbyte_secret": true},
+      "private_key": {"type": "string", "description": "Path to an SSH private key inside the connector container."},
+      "private_key_passphrase": {"type": "string", "airbyte_secret": true},
+      "timeout_seconds": {"type": "integer", "default": 30},
+      "remote_directory": {"type": "string", "description": "SFTP directory containing ZIP archives or DBF files."},
+      "zip_archive": {"type": "boolean", "title": "ZIP archive", "default": true, "description": "When enabled, search matching DBF files inside ZIP archives. When disabled, search for matching DBF files directly in the SFTP directory."},
+      "include_archive_mtime": {"type": "boolean", "title": "Include archive modification time (legacy setting)", "default": true, "description": "Kept for compatibility. archive_modified_at is now always emitted because it is the source-defined incremental cursor."},
+      "diagnostic_fields": {"type": "array", "title": "Diagnostic fields", "default": [], "description": "Optional field names to count when missing, null, or blank. Only counts and row numbers are logged; values are never logged.", "items": {"type": "string"}},
+      "rules": {
+        "type": "array",
+        "minItems": 1,
+        "description": "Ordered rules mapping DBF filename patterns to Airbyte streams. Named groups in filename_regex become output fields.",
+        "items": {
+          "type": "object",
+          "required": ["dbf_pattern", "stream_name"],
+          "additionalProperties": false,
+          "properties": {
+            "dbf_pattern": {"type": "string", "description": "Python regular expression matched against the DBF basename."},
+            "stream_name": {"type": "string", "description": "Airbyte dataset/stream name."},
+            "filename_regex": {"type": "string", "title": "ZIP filename regex", "description": "Optional regex matched against the ZIP basename. Named groups, e.g. (?P<region>[^_]+), are added as columns."},
+            "dbf_filename_regex": {"type": "string", "title": "DBF filename fields (JSON)", "multiline": true, "description": "JSON object mapping output field names to regexes. A regex with one capture group outputs that group; without captures it outputs the full match. To combine multiple groups, use {\"pattern\": \"...\", \"format\": \"...\"}. Legacy regexes with named groups are still supported."}
+          }
+        }
+      }
+    }
+  }
+}

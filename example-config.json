@@ -1,0 +1,26 @@
+{
+  "host": "sftp.example.org",
+  "port": 22,
+  "username": "airbyte",
+  "password": "replace-me",
+  "remote_directory": "/exports",
+  "zip_archive": true,
+  "include_archive_mtime": true,
+  "rules": [
+    {
+      "dbf_pattern": "^CUSTOMERS\\.DBF$",
+      "stream_name": "customers",
+      "filename_regex": "^customers_(?P<region>[A-Z]{2})_(?P<export_date>\\d{8})\\.zip$",
+      "dbf_filename_regex": "^CUSTOMERS_(?P<ORG_CODE>\\w{2})\\.DBF$"
+    },
+    {
+      "dbf_pattern": "^ORDERS_.*\\.DBF$",
+      "stream_name": "orders"
+    },
+    {
+      "dbf_pattern": "^SR42290\\.016$",
+      "stream_name": "test_oms",
+      "dbf_filename_regex": "{\"ORG_CODE\":\"^S(\\\\w{2})2290\\\\.\\\\d{3}$\",\"FILE_MONTH\":\"^S\\\\w{2}2290\\\\.(\\\\d{2})\\\\d$\",\"FILE_YEAR\":\"^S\\\\w{2}2290\\\\.\\\\d{2}(\\\\d)$\",\"FILE\":{\"pattern\":\"^(?P<prefix>.{3}).*\\\\.(?P<extension>\\\\d{3})$\",\"format\":\"\\\\g<prefix>.\\\\g<extension>\"}}"
+    }
+  ]
+}
